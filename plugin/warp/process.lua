@@ -185,6 +185,11 @@ function M.run(argv, opts)
   if opts.resolve ~= false then
     cmd[1] = M.which(cmd[1], opts.which) or cmd[1]
   end
+  if fs.is_win then
+    -- cmd.exe started as `C:/WINDOWS/system32/cmd.exe` rejects its own
+    -- arguments ("The filename, directory name, or volume label syntax is incorrect").
+    cmd[1] = (sgsub(cmd[1], "/", "\\"))
+  end
 
   local wt = wezterm()
   if type(wt.run_child_process) ~= "function" then

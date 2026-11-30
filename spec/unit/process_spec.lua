@@ -118,6 +118,20 @@ describe("warp.process", function()
       assert.are.same({ "tool", "--flag", "3" }, seen)
     end)
 
+    it("starts a resolved program by a backslash path on windows", function()
+      local seen
+      local p = load {
+        triple = "x86_64-pc-windows-msvc",
+        run = function(argv)
+          seen = argv
+          return true, "", ""
+        end,
+      }
+      p.run({ exe:match "[^/\\]+$", "/c" }, { which = { dirs = { tmpdir }, cache = false } })
+      assert.are.equal((exe:gsub("/", "\\")), seen[1])
+      assert.are.equal("/c", seen[2])
+    end)
+
     it("never raises when the process cannot spawn", function()
       local p = load {
         run = function()
