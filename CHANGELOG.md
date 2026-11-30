@@ -2,6 +2,12 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [1.0.2](https://github.com/sravioli/warp.wz/compare/dc104433a38f97ca16c96edbbfff5b4cc71f2a38..1.0.2) - 2026-11-30
+#### Bug Fixes
+- (**process**) start programs by a backslash path on windows - ([dc10443](https://github.com/sravioli/warp.wz/commit/dc104433a38f97ca16c96edbbfff5b4cc71f2a38)) - sravioli
+
+- - -
+
 ## [1.0.1](https://github.com/sravioli/warp.wz/compare/48d868834d323ebaf3419a9aaebdf2c16d04ba2c..1.0.1) - 2026-11-22
 #### Style
 - (**ribbon**) stop shadowing the logger parameter with the log module - ([48d8688](https://github.com/sravioli/warp.wz/commit/48d868834d323ebaf3419a9aaebdf2c16d04ba2c)) - sravioli
