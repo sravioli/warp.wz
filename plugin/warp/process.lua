@@ -208,8 +208,9 @@ end
 ---@return string[]
 function M.lines(text)
   local out = {}
-  for line in sgmatch((text or "") .. "\n", "([^\n]*)\n") do
-    line = sgsub(line, "\r$", "")
+  for raw in sgmatch((text or "") .. "\n", "([^\n]*)\n") do
+    -- Lua 5.5 loop variables are read-only: strip into a new local.
+    local line = sgsub(raw, "\r$", "")
     if line ~= "" then
       insert(out, line)
     end
