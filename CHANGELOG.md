@@ -2,6 +2,14 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [1.0.3](https://github.com/sravioli/warp.wz/compare/a39eb95d1de681e0ef90d34adcced3d4282c18df..1.0.3) - 2026-11-30
+#### Bug Fixes
+- (**process**) do not assign to the loop variable in lines - ([a39eb95](https://github.com/sravioli/warp.wz/commit/a39eb95d1de681e0ef90d34adcced3d4282c18df)) - sravioli
+#### Continuous Integration
+- install selene from its release binary - ([cce080f](https://github.com/sravioli/warp.wz/commit/cce080f82476a1e5c8e5f3ec641e3daf345e3750)) - sravioli
+
+- - -
+
 ## [1.0.2](https://github.com/sravioli/warp.wz/compare/dc104433a38f97ca16c96edbbfff5b4cc71f2a38..1.0.2) - 2026-11-30
 #### Bug Fixes
 - (**process**) start programs by a backslash path on windows - ([dc10443](https://github.com/sravioli/warp.wz/commit/dc104433a38f97ca16c96edbbfff5b4cc71f2a38)) - sravioli
