@@ -269,6 +269,20 @@ describe("warp.log", function()
       assert.truthy(captured[1].raw_message:find "^DEBUG: ")
     end)
 
+    it("debug() never raises on non-string messages, filtered or not", function()
+      local s = spy_sink()
+      local log = api.new("T", true, { s })
+      log.threshold = levels.levels.WARN
+      assert.has_no.errors(function()
+        log:debug(nil)
+        log:debug {}
+      end)
+      assert.are.equal(0, #captured)
+      log.threshold = levels.levels.DEBUG
+      log:debug(nil)
+      assert.are.equal("DEBUG: nil", captured[1].raw_message)
+    end)
+
     it("info() emits INFO level", function()
       local s = spy_sink()
       local log = api.new("T", true, { s })

@@ -189,7 +189,11 @@ end
 ---@param message string Log message or format string.
 ---@param ...     any    Additional arguments to format into message.
 function Log:debug(message, ...)
-  self:log(l.levels.DEBUG, "DEBUG: " .. message, ...)
+  -- Filter before building the prefix: debug calls sit on redraw paths.
+  if l.levels.DEBUG < self.threshold then
+    return
+  end
+  self:log(l.levels.DEBUG, "DEBUG: " .. tostring(message), ...)
 end
 
 ---Log information level message.
