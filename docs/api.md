@@ -1176,9 +1176,9 @@ Path manipulation helpers.
 Path helpers only manipulate text. They do not resolve actual filesystem
 locations or guard against directory traversal.
 
-`shorten` uses native separators. `shorten_to` also parses forward slashes, so
-take care with mixed separators and Windows paths. Check the resulting width
-before placing a path in a hard column budget.
+`shorten` and `shorten_to` split on `/`. On Windows they also accept `\`
+and return forward slashes. Check the resulting width before placing a path
+in a hard column budget.
 
 Values:
 
@@ -1270,6 +1270,8 @@ warp.path.shorten(path: string, len: integer) -> shortened: string
 
 Abbreviate a path by shortening intermediate components to a fixed length.
 
+Splits on `/` (and `\` on Windows, returning forward slashes).
+
 **Parameters:**
 
 - `path` (`string`): file or directory path.
@@ -1290,6 +1292,7 @@ Shorten a path to fit within a visible column budget.
 Abbreviates intermediate directory components, and if
 the last component still doesn't fit, middle-truncates
 it. Preserves the general path shape for readability.
+Splits on `/` (and `\` on Windows, returning forward slashes).
 
 **Parameters:**
 

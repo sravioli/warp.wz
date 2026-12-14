@@ -84,6 +84,17 @@ describe("warp.path", function()
   -- ── shorten_to ───────────────────────────────────────────────────────
 
   describe("shorten_to", function()
+    it("keeps the directories of Windows paths (either separator)", function()
+      path.is_win = true
+      local fwd = path.shorten_to("~/src/proj", 40)
+      local back = path.shorten_to("C:\\Users\\me\\src\\proj", 12)
+      local short = path.shorten("~/src/proj", 1)
+      path.is_win = false
+      assert.are.equal("~/src/proj", fwd)
+      assert.are.equal("C/U/m/s/proj", back)
+      assert.are.equal("~/s/proj", short)
+    end)
+
     it("returns full path when it fits", function()
       assert.are.equal("home/user/file.txt", path.shorten_to("home/user/file.txt", 50))
       assert.are.equal("home/user/file.txt", path.shorten_to("home/user/file.txt", 18))

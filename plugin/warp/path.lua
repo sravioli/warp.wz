@@ -16,9 +16,9 @@ local floor, max = math.floor, math.max
 ---Path helpers only manipulate text. They do not resolve actual filesystem
 ---locations or guard against directory traversal.
 ---
----`shorten` uses native separators. `shorten_to` also parses forward slashes, so
----take care with mixed separators and Windows paths. Check the resulting width
----before placing a path in a hard column budget.
+---`shorten` and `shorten_to` split on `/`. On Windows they also accept `\`
+---and return forward slashes. Check the resulting width before placing a path
+---in a hard column budget.
 ---@class Warp.Path
 local M = {}
 
@@ -190,13 +190,27 @@ M.is_absolute = function(path)
   return false
 end
 
+---On Windows, turn backslashes into forward slashes (elsewhere `\` is a
+---legal filename character).
+---@param path string
+---@return string
+local function slashes(path)
+  if M.is_win then
+    return (str_gsub(path, "\\", "/"))
+  end
+  return path
+end
+
 ---Abbreviate a path by shortening intermediate components to a fixed length.
+---
+---Splits on `/` (and `\` on Windows, returning forward slashes).
 ---
 ---@param path string File or directory path.
 ---@param len integer  Number of characters to keep per component.
 ---@return string shortened Abbreviated path.
 M.shorten = function(path, len)
-  local sep = M.separator
+  local sep = "/"
+  path = slashes(path)
   local root_path = str_sub(path, 1, 1) == sep
   if root_path then
     path = str_sub(path, 2)
@@ -251,13 +265,14 @@ end
 ---Abbreviates intermediate directory components, and if
 ---the last component still doesn't fit, middle-truncates
 ---it. Preserves the general path shape for readability.
+---Splits on `/` (and `\` on Windows, returning forward slashes).
 ---
 ---@param path    string  File or directory path.
 ---@param max_len integer Maximum visible column width.
 ---@return string shortened Abbreviated path.
 M.shorten_to = function(path, max_len)
-  local sep = M.separator
-  path = str_gsub(path, "/+$", "")
+  local sep = "/"
+  path = str_gsub(slashes(path), "/+$", "")
 
   local last = str_match(path, "([^/]+)$") or path
   local last_w = col_width(last)
