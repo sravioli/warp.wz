@@ -1446,6 +1446,7 @@ Pick a quoting style for a shell executable.
 ```lua
 return #1:
     | "posix"
+    | "fish"
     | "powershell"
     | "cmd"
 ```
@@ -1469,6 +1470,7 @@ Quote one argument for a shell command line.
 ```lua
 style:
     | "posix"
+    | "fish"
     | "powershell"
     | "cmd"
 ```
@@ -1495,6 +1497,7 @@ PowerShell needs the call operator when the program itself is quoted.
 ```lua
 style:
     | "posix"
+    | "fish"
     | "powershell"
     | "cmd"
 ```
@@ -2811,7 +2814,7 @@ Fields:
 ### Warp.Process.QuoteStyle
 
 ```lua
----@alias Warp.Process.QuoteStyle "cmd"|"posix"|"powershell"
+---@alias Warp.Process.QuoteStyle "cmd"|"fish"|"posix"|"powershell"
 ```
 
 ### Warp.Process.RunOpts

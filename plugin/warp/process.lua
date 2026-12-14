@@ -218,7 +218,7 @@ function M.lines(text)
   return out
 end
 
----@alias Warp.Process.QuoteStyle "posix"|"powershell"|"cmd"
+---@alias Warp.Process.QuoteStyle "posix"|"fish"|"powershell"|"cmd"
 
 ---Pick a quoting style for a shell executable.
 ---@param shell string|nil  Shell path or name (e.g. `/bin/zsh`, `pwsh.exe`).
@@ -232,11 +232,22 @@ function M.style_for(shell)
   if base == "cmd" then
     return "cmd"
   end
+  if base == "fish" then
+    return "fish"
+  end
   if shell == nil and fs.is_win then
     return "powershell"
   end
   return "posix"
 end
+
+---Characters each style may leave unquoted. PowerShell drops `@` (splat),
+---`,` (array) and `%` (`--%` stops parsing); fish drops `%` (`%self`).
+local SAFE = {
+  posix = "^[%w@%%+=:,./_%-]+$",
+  fish = "^[%w@+=:,./_%-]+$",
+  powershell = "^[%w+=:./_%-]+$",
+}
 
 ---Quote one argument for a shell command line.
 ---@param arg   string
@@ -244,8 +255,12 @@ end
 ---@return string
 function M.quote(arg, style)
   arg = tostring(arg)
-  if arg ~= "" and smatch(arg, "^[%w@%%+=:,./_%-]+$") then
+  if arg ~= "" and smatch(arg, SAFE[style] or SAFE.posix) then
     return arg
+  end
+  if style == "fish" then
+    -- Inside fish single quotes `\'` and `\\` are escapes.
+    return "'" .. sgsub(arg, "[\\']", "\\%0") .. "'"
   end
   if style == "powershell" then
     return "'" .. sgsub(arg, "'", "''") .. "'"

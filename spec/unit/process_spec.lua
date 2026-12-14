@@ -182,6 +182,25 @@ describe("warp.process", function()
       assert.are.equal("nvim 'a b'", p.join({ "nvim", "a b" }, "powershell"))
     end)
 
+    it("quotes powershell splat, array and stop-parsing tokens", function()
+      assert.are.equal(
+        "nvim '@notes' 'a,b.txt'",
+        p.join({ "nvim", "@notes", "a,b.txt" }, "powershell")
+      )
+      assert.are.equal("'--%'", p.quote("--%", "powershell"))
+    end)
+
+    it("quotes fish args, escaping backslash and quote", function()
+      assert.are.equal("nvim", p.quote("nvim", "fish"))
+      -- Checked with `fish --no-config`: prints the argument, runs no echo.
+      assert.are.equal(
+        [['\\\'; echo INJECTED; echo \\\'']],
+        p.quote([[\'; echo INJECTED; echo \']], "fish")
+      )
+      assert.are.equal([['a\\b']], p.quote([[a\b]], "fish"))
+      assert.are.equal("'%self'", p.quote("%self", "fish"))
+    end)
+
     it("quotes cmd args", function()
       assert.are.equal([["a b"]], p.quote("a b", "cmd"))
       assert.are.equal([["say \"hi\""]], p.quote('say "hi"', "cmd"))
@@ -193,6 +212,7 @@ describe("warp.process", function()
       assert.are.equal("powershell", p.style_for "powershell")
       assert.are.equal("cmd", p.style_for "cmd.exe")
       assert.are.equal("posix", p.style_for "/bin/zsh")
+      assert.are.equal("fish", p.style_for "/usr/bin/fish")
       assert.are.equal("posix", p.style_for(nil))
     end)
   end)
