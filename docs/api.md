@@ -997,8 +997,9 @@ warp.filesystem.get_hostname(pane: Pane) -> hostname: string
 Get the hostname associated with the given pane.
 
 Parses the pane's current working directory URI to extract the host field.
-Falls back to `wezterm.hostname()` when the URI carries no host information.
-Strips any domain suffix and title-cases the result.
+Falls back to `wezterm.hostname()` when the pane has no URI or the URI
+carries no host. Strips any domain suffix (IPv4 addresses are kept whole)
+and title-cases the result.
 
 **Parameters:**
 

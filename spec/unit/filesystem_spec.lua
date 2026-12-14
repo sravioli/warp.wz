@@ -358,9 +358,14 @@ describe("warp.filesystem", function()
       assert.are.equal("Lowercase", fs.get_hostname(pane))
     end)
 
-    it("returns empty string when pane has no URI", function()
+    it("falls back to wezterm.hostname() when pane has no URI", function()
       local pane = mock_pane(nil)
-      assert.are.equal("", fs.get_hostname(pane))
+      assert.are.equal("Fallback-host", fs.get_hostname(pane))
+    end)
+
+    it("keeps an IPv4 host whole", function()
+      local pane = mock_pane "file://192.168.1.5/home/user"
+      assert.are.equal("192.168.1.5", fs.get_hostname(pane))
     end)
 
     it("handles hostname with hyphens", function()
@@ -381,13 +386,13 @@ describe("warp.filesystem", function()
       assert.are.equal("HOST", fs2.get_hostname(pane))
     end)
 
-    it("handles numeric hostname (strips domain)", function()
+    it("keeps a numeric (IPv4) userdata host whole", function()
       local fs2 = load_fs {
         triple = "x86_64-unknown-linux-gnu",
         hostname = "192.168.1.1",
       }
       local pane = mock_pane(userdata_uri("/home", "192.168.1.1"))
-      assert.are.equal("192", fs2.get_hostname(pane))
+      assert.are.equal("192.168.1.1", fs2.get_hostname(pane))
     end)
 
     it("falls back when string URI has no slash after host", function()

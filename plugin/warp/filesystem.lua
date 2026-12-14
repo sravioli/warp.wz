@@ -159,8 +159,9 @@ end
 ---Get the hostname associated with the given pane.
 ---
 ---Parses the pane's current working directory URI to extract the host field.
----Falls back to `wezterm.hostname()` when the URI carries no host information.
----Strips any domain suffix and title-cases the result.
+---Falls back to `wezterm.hostname()` when the pane has no URI or the URI
+---carries no host. Strips any domain suffix (IPv4 addresses are kept whole)
+---and title-cases the result.
 ---
 ---@param pane Pane WezTerm pane object.
 ---@return string hostname Short hostname of the pane.
@@ -180,16 +181,16 @@ M.get_hostname = function(pane)
     end
 
     local dot = sfind(hostname, "[.]")
-    if dot then
+    -- An IPv4 address has no domain suffix to strip.
+    if dot and not smatch(hostname, "^%d+%.%d+%.%d+%.%d+$") then
       hostname = ssub(hostname, 1, dot - 1)
     end
-    if hostname == "" then
-      hostname = wt_hostname()
-    end
-    hostname = sgsub(hostname, "^%l", supper)
   end
 
-  return hostname
+  if hostname == "" then
+    hostname = wt_hostname()
+  end
+  return (sgsub(hostname, "^%l", supper))
 end
 
 ---Get the current working directory from the given pane.
