@@ -12,29 +12,42 @@ local M = {}
 local warden
 local schemas = {}
 
+---warden, or nil when it cannot be loaded (e.g. offline before its first
+---clone). The miss is logged once and remembered for this config evaluation.
 ---@private
----@return Warden
+---@return Warden|nil
 function M.warden()
-  if not warden then
+  if warden == nil then
     local ok, mod = pcall(require, "warden.api")
-    warden = ok and mod or wezterm.plugin.require "https://github.com/sravioli/warden.wz"
+    if not ok then
+      ok, mod = pcall(wezterm.plugin.require, "https://github.com/sravioli/warden.wz")
+      if not ok then
+        wezterm.log_warn("[warp] warden unavailable, options are not validated: " .. tostring(mod))
+      end
+    end
+    warden = ok and mod or false
   end
-  return warden
+  return warden or nil
 end
 
 ---Check `opts` against the schema that `build` returns; `build` runs once.
 ---Invalid fields are logged and dropped, so one typo never discards the rest.
+---Without warden the options pass through unchecked.
 ---@private
 ---@param build fun(w: Warden): table Schema builder.
 ---@param opts table Options to check. Not modified.
 ---@return table opts The options without the invalid fields.
 function M.sanitize(build, opts)
+  local work = tbl.deepcopy(opts)
   local schema = schemas[build]
   if not schema then
-    schema = build(M.warden())
+    local w = M.warden()
+    if not w then
+      return work
+    end
+    schema = build(w)
     schemas[build] = schema
   end
-  local work = tbl.deepcopy(opts)
   local result = schema:safe_parse(work, { drop_invalid = true })
   if #(result.dropped or {}) > 0 or #result.issues > 0 or #result.warnings > 0 then
     result:log()

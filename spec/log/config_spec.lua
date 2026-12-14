@@ -44,6 +44,29 @@ describe("warp.log.config", function()
       assert.are.equal(0, logged())
     end)
 
+    it("still applies options when warden cannot be fetched", function()
+      local loaded, real_validate = package.loaded["warden.api"], package.loaded["warp.validate"]
+      finally(function()
+        package.preload["warden.api"] = nil
+        package.loaded["warden.api"] = loaded
+        package.loaded["warp.validate"] = real_validate
+      end)
+      package.loaded["warp.validate"] = nil
+      package.loaded["warden.api"] = nil
+      package.preload["warden.api"] = function()
+        error "offline"
+      end
+      local fresh = require "warp.validate"
+      local out
+      assert.has_no.errors(function()
+        out = fresh.sanitize(function()
+          error "schema built without warden"
+        end, { enabled = false })
+      end)
+      assert.are.same({ enabled = false }, out)
+      assert.is_true(logged() > 0) -- the missing warden is reported
+    end)
+
     it("never loads warden once validate = false, also on later calls", function()
       local validate = require "warp.validate"
       local real = validate.warden
