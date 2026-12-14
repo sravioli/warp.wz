@@ -20,8 +20,8 @@ them does not start child processes.
 ### Requirements
 
 Requires **WezTerm [`20230320-124340-559cb7b0`](https://wezterm.org/config/lua/wezterm.plugin/require.html)
-or newer** and Git. No special fonts are required. `warp.log` and `warp.ribbon`
-load [warden.wz](https://github.com/sravioli/warden.wz) to validate their
+or newer** and Git. You do not need special fonts. `warp.log` and `warp.ribbon`
+load [warden.wz](https://github.com/sravioli/warden.wz) to check their
 options. Set `validate = false` in their `setup` once your configuration is
 stable to never load it.
 
@@ -70,7 +70,7 @@ local padded = warp.string.ljust(label, 14)
 wezterm.log_info(padded)
 ```
 
-Widths are measured in terminal columns. Truncate plain text before adding
+Warp measures widths in terminal columns. Truncate plain text before adding
 styles. Width measurement strips CSI escapes, but truncation does not
 preserve arbitrary ANSI sequences. Tiny budgets can still return an ellipsis.
 
@@ -139,7 +139,7 @@ The paths below identify options inside each operation's options argument.
 
 | Option        | Type                      | Default | Description                                                                            |
 | ------------- | ------------------------- | ------- | -------------------------------------------------------------------------------------- |
-| `which.path`  | `string?`                 | `nil`   | Override the program name/path being searched.                                         |
+| `which.path`  | `string?`                 | `nil`   | Override the program name/path to search for.                                          |
 | `which.dirs`  | `string[]?`               | `nil`   | Extra directories searched before `PATH` and built-in locations.                       |
 | `which.cache` | `boolean`                 | `true`  | Cache both successes and misses for the current Lua context.                           |
 | `run.resolve` | `boolean`                 | `true`  | Resolve argv's first element through `which`. Otherwise use it unchanged.              |
@@ -150,12 +150,13 @@ The paths below identify options inside each operation's options argument.
 Per-call options do not persist. Executable lookup is the exception: it caches
 both successes and misses in Lua state until `clear_cache` or a config reload.
 Search order is explicit path/name, extra directories, `PATH`, then common
-install locations. A name containing a separator is checked directly.
-Lookup tests whether a file is readable, not whether it has executable permission.
+install locations. Lookup checks a name that contains a separator directly.
+It tests whether a file is readable, not whether it has executable
+permission.
 
 `extend`/`deep_extend` return new outer tables. `merge` changes its destination.
 Recursive merges combine map-like tables, while lists replace according to
-the conflict policy unless `combine` is enabled. An empty table can replace
+the conflict policy unless you enable `combine`. An empty table can replace
 a list but merges into a map. Assigned subtrees may still reference inputs.
 Warp does not check options or general utility inputs against a schema.
 
@@ -187,9 +188,10 @@ Each module is a field of the table that `wezterm.plugin.require` returns:
 
 ### A newly installed executable is not found
 
-Call `warp.process.clear_cache()` or reload. Failed lookups are cached too.
+Call `warp.process.clear_cache()` or reload. Lookup caches failures too.
 Use an explicit path or `which.dirs` when WezTerm starts from a GUI launcher
-without your login shell's `PATH`. `run` returns failures rather than logging them for you.
+without your login shell's `PATH`. `run` returns failures rather than logging
+them for you.
 
 ### A shortened label is too wide
 

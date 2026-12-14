@@ -103,9 +103,9 @@ Check the returned sink's `path` to see where it will write.
 
 #### Memory sink options
 
-| Option        | Type      | Default | Description                                                                                                              |
-| ------------- | --------- | ------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `max_entries` | `integer` | `10000` | Retained events. Oldest entries are removed at capacity. `0` disables the limit. A negative value is logged and ignored. |
+| Option        | Type      | Default | Description                                                                                                                        |
+| ------------- | --------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `max_entries` | `integer` | `10000` | Retained events. At capacity, the sink removes the oldest entries. `0` disables the limit. A negative value is logged and ignored. |
 
 #### Option validation
 
@@ -123,13 +123,14 @@ log.setup { validate = false }
 ### Behavior and precedence
 
 `log.setup(opts)` and `log:setup(opts)` both work. `log.config.setup(opts)`
-uses the same configuration. Only known settings are stored. Updates merge
+uses the same configuration. Setup stores only known settings. Updates merge
 the `sinks` map one level deep and retain omitted values.
 
-Existing loggers retain their threshold and sink list. The global `enabled`
-flag takes effect immediately. Each logger also exposes writable `enabled`,
-`threshold`, `tag`, and `sinks` fields. A logger shallow-copies the supplied
-sink list, but the sink instances remain shared.
+Existing loggers keep their sink list. A logger without its own `threshold`
+uses the configured one, so a new threshold reaches it too. The global
+`enabled` flag takes effect immediately. Each logger also exposes writable
+`enabled`, `threshold`, `tag`, and `sinks` fields. A logger shallow-copies the
+supplied sink list, but the sink instances remain shared.
 
 Configuration, loggers, and memory buffers live only in Lua state. Reapply
 setup after a config reload. Files you wrote remain on disk.
@@ -139,11 +140,11 @@ setup after a config reload. Files you wrote remain on disk.
 See [warp.log](api.md#warplog) and the `Log` types in the
 [API reference](api.md). `?` marks an optional argument or nullable return.
 
-Messages use `string.format`. Arguments are stringified before formatting.
-Use `%s` for objects. If formatting fails, Log emits the original message
-instead of raising. It reports sink exceptions through `wezterm.log_error`.
-The timestamp includes milliseconds when WezTerm's clock supports them.
-The `os.time` fallback has second precision.
+Messages use `string.format`. Log converts arguments to strings before
+formatting. Use `%s` for objects. If formatting fails, Log emits the original
+message instead of raising. It reports sink exceptions through
+`wezterm.log_error`. The timestamp includes milliseconds when WezTerm's clock
+supports them. The `os.time` fallback has second precision.
 
 | Constant                  | Value                                                          | Meaning                      |
 | ------------------------- | -------------------------------------------------------------- | ---------------------------- |
@@ -161,8 +162,8 @@ so a full sink drops the oldest event in constant time.
 
 ### A message is missing
 
-The default threshold is `WARN`. Lower it with `log:setup { threshold = "DEBUG" }`;
-loggers follow it unless you set `logger.threshold` yourself. Check both the
+The default threshold is `WARN`. Lower it with `log:setup { threshold = "DEBUG" }`.
+Loggers follow it unless you set `logger.threshold` yourself. Check both the
 global and the instance `enabled` flags. After changing the default sink
 setting, recreate the logger.
 

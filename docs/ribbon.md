@@ -133,7 +133,8 @@ literal `Color`. Extend these maps through setup as needed.
 
 #### Option validation
 
-Options are checked against a schema when you call setup. Invalid fields are logged and ignored, and the rest still apply. Unknown keys in fixed sections log a warning.
+Setup checks options against a schema. Invalid fields are logged and ignored,
+and the rest still apply. Unknown keys in fixed sections log a warning.
 Set `validate = false` once your configuration is stable. Ribbon then never
 downloads or loads warden, and uses the options exactly as written. Typos and
 wrong types then go unnoticed.
@@ -146,12 +147,12 @@ ribbon.setup { validate = false }
 
 Each setup call merges your options with fresh defaults using Warp's `"force"`
 merge. Nested maps merge and lists replace. Omitted options reset to their
-defaults. Previous setup values do not carry over. Ribbon does not reject
+defaults, so earlier setup values do not carry over. Ribbon does not reject
 unknown keys. Settings live in Lua state and do not survive config reloads.
 
 Segment creation reads current color, attribute, and text settings. Existing
 items do not change when setup changes. An instance captures its atomic
-setting and logger settings when constructed.
+setting and logger settings when you construct it.
 
 Ribbon runs `tostring` on text (so `nil` becomes `"nil"`), then applies trimming,
 transformation, and truncation in that order. The ellipsis adds three bytes beyond
