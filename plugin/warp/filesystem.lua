@@ -347,9 +347,11 @@ end
 ---
 ---Writes to a unique temporary sibling, then renames it over `path`. POSIX
 ---rename replaces the target in one step. On Windows `os.rename` cannot
----replace an existing file, so the old file is moved aside first and put
----back when the final rename fails. The parent directory must exist (see
----`mkdir`). Never raises.
+---replace an existing file, so `cmd.exe /c move /y` replaces it in one step
+---(this spawns a process). When that is unavailable, or the path holds cmd
+---metacharacters, the old file is moved aside first and put back when the
+---final rename fails; readers can then briefly find no file. The parent
+---directory must exist (see `mkdir`). Never raises.
 ---
 ---@param path     string File to write.
 ---@param contents string New contents, written byte for byte.
@@ -370,6 +372,25 @@ M.write_file = function(path, contents)
   end
   if os.rename(tmp, path) then
     return true
+  end
+
+  if M.is_win and not sfind(tmp, CMD_META) then
+    -- MoveFileEx with REPLACE_EXISTING: `path` never goes missing.
+    require("warp.process").run {
+      "cmd.exe",
+      "/d",
+      "/c",
+      "move",
+      "/y",
+      (sgsub(tmp, "/", "\\")),
+      (sgsub(path, "/", "\\")),
+    }
+    -- Only a completed move removes the temporary file.
+    local left = io.open(tmp, "rb")
+    if not left then
+      return true
+    end
+    left:close()
   end
 
   local target = io.open(path, "rb")

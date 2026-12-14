@@ -1102,9 +1102,11 @@ never a half-written file.
 
 Writes to a unique temporary sibling, then renames it over `path`. POSIX
 rename replaces the target in one step. On Windows `os.rename` cannot
-replace an existing file, so the old file is moved aside first and put
-back when the final rename fails. The parent directory must exist (see
-`mkdir`). Never raises.
+replace an existing file, so `cmd.exe /c move /y` replaces it in one step
+(this spawns a process). When that is unavailable, or the path holds cmd
+metacharacters, the old file is moved aside first and put back when the
+final rename fails; readers can then briefly find no file. The parent
+directory must exist (see `mkdir`). Never raises.
 
 **Parameters:**
 

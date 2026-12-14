@@ -711,6 +711,44 @@ describe("warp.filesystem", function()
       assert.are.equal("a.json\n", leftovers())
     end)
 
+    it("replaces in one step with move /y on Windows, never moving aside", function()
+      local win = load_fs { triple = "x86_64-pc-windows-msvc", env = { USERPROFILE = "C:/u" } }
+      package.loaded["warp.process"] = nil
+      win.write_file(dir .. "/a.json", "old")
+      local real_rename = os.rename
+      local argvs, asides = {}, 0
+      -- Like Windows: renaming onto an existing file fails.
+      os.rename = function(from, to)
+        if to:find "%.old$" then
+          asides = asides + 1
+        end
+        local f = io.open(to, "rb")
+        if f then
+          f:close()
+          return nil, "exists"
+        end
+        return real_rename(from, to)
+      end
+      package.loaded["wezterm"].run_child_process = function(argv)
+        argvs[#argvs + 1] = argv
+        local from, to = argv[#argv - 1]:gsub("\\", "/"), argv[#argv]:gsub("\\", "/")
+        os.remove(to)
+        assert(real_rename(from, to))
+        return true, "", ""
+      end
+      local ok = win.write_file(dir .. "/a.json", "new")
+      os.rename = real_rename
+      package.loaded["warp.process"] = nil
+      assert.is_true(ok)
+      assert.are.equal("new", read(dir .. "/a.json"))
+      assert.are.equal("a.json\n", leftovers())
+      assert.are.equal(0, asides)
+      assert.are.same(
+        { "/d", "/c", "move", "/y" },
+        { argvs[1][2], argvs[1][3], argvs[1][4], argvs[1][5] }
+      )
+    end)
+
     it("rejects bad arguments", function()
       assert.is_false((fs.write_file("", "x")))
       assert.is_false((fs.write_file(dir .. "/a", nil)))
