@@ -2496,6 +2496,7 @@ Values:
 - `Log.Sinks.FileSink.path` (`string`): resolved destination file path.
 - `Log.Sinks.FileSink.format` (`Log.Sinks.FileFormat`): output format for written entries.
 - `Log.Sinks.FileSink.formatter` (`(Log.Sinks.FileFormatter)?`): custom formatter used for serialization.
+- `Log.Sinks.FileSink.max_bytes` (`integer?`): size that triggers rotation to `<path>.1`.
 
 ### Log.Sinks.FileSink:serialize
 
@@ -2734,6 +2735,7 @@ Fields:
 - `path` (`string`, optional): destination file path. Auto-resolved when omitted.
 - `format` (`Log.Sinks.FileFormat`, optional): output format. Defaults to "json".
 - `formatter` (`Log.Sinks.FileFormatter`, optional): custom formatter. When provided, it overrides `format`.
+- `max_bytes` (`integer`, optional): rotate to `<path>.1` once the file reaches this size. Unlimited when omitted.
 
 ### Log.Sinks.MemoryOpts
 

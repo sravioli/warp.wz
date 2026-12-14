@@ -90,9 +90,10 @@ Pass these to `log.sinks.file(opts)`, not `log.setup`.
 
 | Option      | Type                            | Default  | Description                                                                                |
 | ----------- | ------------------------------- | -------- | ------------------------------------------------------------------------------------------ |
-| `path`      | `string?`                       | `nil`    | Computed destination: `log.wz.log` in the platform data directory when omitted.            |
+| `path`      | `string?`                       | `nil`    | Destination (leading `~` expanded). Default: `log.wz.log` in the platform data directory.  |
 | `format`    | `"json"\|"text"`                | `"json"` | One JSON object or one formatted text line per event. Other values are logged and ignored. |
 | `formatter` | `fun(event: Log.Event): string` | `nil`    | Custom serializer. Takes precedence over `format`.                                         |
+| `max_bytes` | `integer?`                      | `nil`    | At this size the file moves to `<path>.1` (replacing it) and a new file starts.            |
 
 On Windows the directory is `%LOCALAPPDATA%\wezterm`, falling back to
 `%APPDATA%\wezterm`. On other platforms it is `$XDG_DATA_HOME/wezterm`,

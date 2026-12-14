@@ -536,6 +536,34 @@ describe("warp.log.sinks.file", function()
       cleanup(path)
     end)
 
+    it("rotates to <path>.1 once the file reaches max_bytes", function()
+      local path = tmp_file "rotate_test.log"
+      cleanup(path)
+      cleanup(path .. ".1")
+      local sink = file_sink_mod { path = path, max_bytes = 5 }
+      assert.is_true(sink:append "first line")
+      assert.is_true(sink:append "second")
+      local old = assert(io.open(path .. ".1", "r"))
+      local rotated = old:read "*a"
+      old:close()
+      local cur = assert(io.open(path, "r"))
+      local current = cur:read "*a"
+      cur:close()
+      assert.are.equal("first line\n", rotated)
+      assert.are.equal("second\n", current)
+      cleanup(path)
+      cleanup(path .. ".1")
+    end)
+
+    it("expands a leading ~ in the path", function()
+      local fs = require "warp.filesystem"
+      local saved = fs.home
+      fs.home = tmpdir
+      local sink = file_sink_mod { path = "~/tilde_test.log" }
+      fs.home = saved
+      assert.are.equal(tmpdir .. "/tilde_test.log", sink.path)
+    end)
+
     it("creates a missing parent directory once, via argv", function()
       if package.config:sub(1, 1) ~= "/" then
         return

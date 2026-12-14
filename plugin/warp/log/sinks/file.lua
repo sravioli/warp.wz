@@ -9,6 +9,7 @@ local wezterm = require "wezterm"
 local function build_schema(w)
   return w.object({
     path = w.string():optional(),
+    max_bytes = w.integer():min(1):optional(),
     format = w.enum({ "json", "text" }):optional(),
     formatter = w.any():optional():refine(function(v)
       return type(v) == "function"
@@ -70,6 +71,8 @@ local function resolve_path(path)
   if not path then
     return log_dir .. "/log.wz.log"
   end
+  -- io.open and mkdir do not expand `~`; the config_dir check needs it too.
+  path = fs.expand(path)
 
   if is_inside_config_dir(path) then
     local safe = log_dir .. "/" .. fs.basename(path)
@@ -92,11 +95,13 @@ end
 ---@field path? string Destination file path. Auto-resolved when omitted.
 ---@field format? Log.Sinks.FileFormat Output format. Defaults to "json".
 ---@field formatter? Log.Sinks.FileFormatter Custom formatter. When provided, it overrides `format`.
+---@field max_bytes? integer Rotate to `<path>.1` once the file reaches this size. Unlimited when omitted.
 
 ---@class Log.Sinks.FileSink
 ---@field path string Resolved destination file path.
 ---@field format Log.Sinks.FileFormat Output format for written entries.
 ---@field formatter? Log.Sinks.FileFormatter Custom formatter used for serialization.
+---@field max_bytes? integer Size that triggers rotation to `<path>.1`.
 local FileSink = {}
 FileSink.__index = FileSink
 
@@ -157,6 +162,17 @@ function FileSink:append(payload)
   if not handle then
     return false, err
   end
+  -- shortcut: one rotated file, and two processes rotating at once can drop
+  -- the older `.1`; use a numbered scheme if logs must be kept.
+  if self.max_bytes and (handle:seek "end" or 0) >= self.max_bytes then
+    handle:close()
+    os.remove(self.path .. ".1") -- Windows rename cannot replace a file
+    os.rename(self.path, self.path .. ".1")
+    handle, err = io.open(self.path, "a")
+    if not handle then
+      return false, err
+    end
+  end
 
   local ok_write, write_err = handle:write(payload, "\n")
   local ok_close, close_err = handle:close()
@@ -203,6 +219,7 @@ return setmetatable({}, {
       path = resolve_path(opts.path),
       format = opts.format or "json",
       formatter = opts.formatter,
+      max_bytes = opts.max_bytes,
     }, FileSink)
   end,
 })
