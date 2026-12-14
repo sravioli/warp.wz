@@ -50,7 +50,7 @@ end
 ---@return string
 local function process_text(text)
   local cfg = config.get()
-  text = tostring(text)
+  text = text == nil and "" or tostring(text)
 
   if cfg.text.strip then
     text = str.trim(text)

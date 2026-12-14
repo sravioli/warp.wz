@@ -156,6 +156,10 @@ describe("ribbon.wz", function()
     }, r:items())
   end)
 
+  it("renders omitted text as empty, not 'nil'", function()
+    assert.are.equal("", ribbon.new("Empty"):append("Red", "White"):items()[3].Text)
+  end)
+
   it("cuts max_length by columns, never inside a multi-byte character", function()
     ribbon.setup { text = { max_length = 4 } }
     local text = ribbon.new("Wide"):append(nil, nil, "日本語テキスト"):items()[3].Text
