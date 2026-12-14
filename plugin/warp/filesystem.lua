@@ -257,14 +257,15 @@ M.is_dir = function(path)
   return false
 end
 
----Characters `cmd.exe` would interpret even inside an argv element.
-local CMD_META = '[%%&|<>^"!%c]'
+---Characters `cmd.exe` would interpret even inside an argv element. `, ; =`
+---separate arguments of builtins such as `mkdir` when the path is unquoted.
+local CMD_META = '[%%&|<>^"!,;=%c]'
 
 ---Create a directory and any missing parents (like `mkdir -p`).
 ---
 ---Runs `mkdir` through `warp.process.run` (argv, no shell string on POSIX).
 ---On Windows `mkdir` is a `cmd.exe` builtin, so paths containing cmd
----metacharacters (`% & | < > ^ " !` or control characters) are refused
+---metacharacters (`% & | < > ^ " ! , ; =` or control characters) are refused
 ---rather than risk being interpreted. Do not call while the config is being
 ---evaluated: it may spawn a process.
 ---

@@ -1060,7 +1060,7 @@ Create a directory and any missing parents (like `mkdir -p`).
 
 Runs `mkdir` through `warp.process.run` (argv, no shell string on POSIX).
 On Windows `mkdir` is a `cmd.exe` builtin, so paths containing cmd
-metacharacters (`% & | < > ^ " !` or control characters) are refused
+metacharacters (`% & | < > ^ " ! , ; =` or control characters) are refused
 rather than risk being interpreted. Do not call while the config is being
 evaluated: it may spawn a process.
 

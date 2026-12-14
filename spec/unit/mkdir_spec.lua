@@ -95,7 +95,17 @@ describe("warp.filesystem", function()
 
     it("refuses cmd.exe metacharacters on Windows", function()
       local fs, calls = load { triple = "x86_64-pc-windows-msvc" }
-      for _, bad in ipairs { "Z:/a&calc", "Z:/%PATH%", "Z:/a|b", "Z:/a^b", 'Z:/a"b', "Z:/a!b" } do
+      for _, bad in ipairs {
+        "Z:/a&calc",
+        "Z:/%PATH%",
+        "Z:/a|b",
+        "Z:/a^b",
+        'Z:/a"b',
+        "Z:/a!b",
+        "Z:/a,b",
+        "Z:/a;b",
+        "Z:/a=b",
+      } do
         local ok, err = fs.mkdir(bad)
         assert.is_false(ok)
         assert.is_truthy(err:find "metacharacters", 1, true)
