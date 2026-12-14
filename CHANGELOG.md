@@ -2,6 +2,23 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [1.1.0](https://github.com/sravioli/warp.wz/compare/172915e9166701d9defe456b201d13f4718503df..1.1.0) - 2026-12-14
+#### Features
+- (**log**) rotate the file sink at max_bytes - ([815d105](https://github.com/sravioli/warp.wz/commit/815d1058a07bb5c75eb4e19998c0f7cdebbe77dc)) - sravioli
+#### Bug Fixes
+- (**filesystem**) replace files in one step on Windows - ([8780c8f](https://github.com/sravioli/warp.wz/commit/8780c8fe1640a8064dd4a7c8e5b97dc34b0e952b)) - sravioli
+- (**filesystem**) refuse , ; = in Windows mkdir paths - ([833dd26](https://github.com/sravioli/warp.wz/commit/833dd263c12ba28e2b2c0abfef2d409c1c81e336)) - sravioli
+- (**filesystem**) keep IPv4 hostnames whole and fall back without a URI - ([7802d85](https://github.com/sravioli/warp.wz/commit/7802d85ed5e0cffce939a28dbd49a7021f2f47a9)) - sravioli
+- (**log**) check the level before building a debug message - ([3a588ff](https://github.com/sravioli/warp.wz/commit/3a588ffbe17d39e10bc2a67537058cf9da87c43f)) - sravioli
+- (**path**) return forward slashes from shorten and shorten_to - ([135ab06](https://github.com/sravioli/warp.wz/commit/135ab0675edea5198ac16b34a2b2b4e343d79d68)) - sravioli
+- (**process**) quote arguments safely for fish and powershell - ([172915e](https://github.com/sravioli/warp.wz/commit/172915e9166701d9defe456b201d13f4718503df)) - sravioli
+- (**ribbon**) render missing text as an empty string - ([7dabd3b](https://github.com/sravioli/warp.wz/commit/7dabd3bcbddbeb6091ac6a3d92d632593394de42)) - sravioli
+- (**validate**) apply options when warden cannot be loaded - ([afd915b](https://github.com/sravioli/warp.wz/commit/afd915b1c2ae3a4ea303b90487372d72107f3914)) - sravioli
+#### Continuous Integration
+- pin release actions to commit SHAs - ([c052dc5](https://github.com/sravioli/warp.wz/commit/c052dc5b81bb3058d0676d2d3003ca08d4f0115b)) - sravioli
+
+- - -
+
 ## [1.0.3](https://github.com/sravioli/warp.wz/compare/a39eb95d1de681e0ef90d34adcced3d4282c18df..1.0.3) - 2026-11-30
 #### Bug Fixes
 - (**process**) do not assign to the loop variable in lines - ([a39eb95](https://github.com/sravioli/warp.wz/commit/a39eb95d1de681e0ef90d34adcced3d4282c18df)) - sravioli
