@@ -2,6 +2,15 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [1.1.1](https://github.com/sravioli/warp.wz/compare/0ea0a77d08b8940f27b62563a99d530bbedf12c8..1.1.1) - 2026-12-26
+#### Bug Fixes
+- (**process**) do not return a directory from which() - ([ecb2c56](https://github.com/sravioli/warp.wz/commit/ecb2c56bacf223758e930c1085b5bbf9d3bddde9)) - sravioli
+- (**string**) trim long runs of inner spaces in linear time - ([02b51a9](https://github.com/sravioli/warp.wz/commit/02b51a91c5ec3964e34f2a7a379f7054da52be28)) - sravioli
+#### Documentation
+- rewrite the docs in plain language - ([0ea0a77](https://github.com/sravioli/warp.wz/commit/0ea0a77d08b8940f27b62563a99d530bbedf12c8)) - sravioli
+
+- - -
+
 ## [1.1.0](https://github.com/sravioli/warp.wz/compare/172915e9166701d9defe456b201d13f4718503df..1.1.0) - 2026-12-14
 #### Features
 - (**log**) rotate the file sink at max_bytes - ([815d105](https://github.com/sravioli/warp.wz/commit/815d1058a07bb5c75eb4e19998c0f7cdebbe77dc)) - sravioli
