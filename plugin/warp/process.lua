@@ -29,8 +29,10 @@ end
 local function is_file(path)
   local fh = io.open(path, "rb")
   if fh then
+    -- Unix opens directories too; only reading one fails.
+    local _, err = fh:read(0)
     fh:close()
-    return true
+    return err == nil
   end
   return false
 end

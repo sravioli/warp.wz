@@ -72,6 +72,12 @@ describe("warp.process", function()
       assert.are.equal((exe:gsub("\\", "/")), p.which("whatever", { path = exe }))
     end)
 
+    it("skips a directory with the program's name", function()
+      -- On Unix `io.open` also opens directories.
+      local parent, name = tmpdir:match "^(.*)[/\\]([^/\\]+)$"
+      assert.is_nil(load().which(name, { dirs = { parent .. "/" }, cache = false }))
+    end)
+
     it("returns nil when missing and caches the miss", function()
       local p = load()
       assert.is_nil(p.which "definitely-not-a-real-binary-xyz")
