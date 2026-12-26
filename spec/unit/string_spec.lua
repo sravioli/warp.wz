@@ -164,6 +164,13 @@ describe("warp.string", function()
       assert.are.equal("a\tb", str.trim "  a\tb  ")
     end)
 
+    it("stays fast on a long run of inner spaces", function()
+      local s = "a" .. (" "):rep(20000) .. "b"
+      local started = os.clock()
+      assert.are.equal(s, str.trim(" " .. s .. " "))
+      assert.is_true(os.clock() - started < 0.2) -- took about 2 s before
+    end)
+
     it("handles empty string", function()
       assert.are.equal("", str.trim "")
     end)

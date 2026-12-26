@@ -4,6 +4,7 @@
 local wt = require "wezterm" --[[@as Wezterm]]
 
 local str_find, str_gsub, str_sub, str_rep = string.find, string.gsub, string.sub, string.rep
+local str_match = string.match
 local tbl_remove = table.remove
 local ceil, floor = math.ceil, math.floor
 local huge = math.huge
@@ -142,7 +143,8 @@ end
 ---@param s string Input string.
 ---@return string trimmed Trimmed string.
 M.trim = function(s)
-  return (str_gsub(s, "^%s*(.-)%s*$", "%1"))
+  -- `(.-)%s*$` rescans every run of inner spaces, which is quadratic.
+  return str_match(s, "^%s*$") and "" or str_match(s, "^%s*(.*%S)")
 end
 
 ---@class SplitOpts
